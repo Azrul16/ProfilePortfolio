@@ -36,13 +36,23 @@ def personalize(renderer, profile, stats, projects, links):
     ]
     renderer.REPOS = []
     for i, project in enumerate(projects):
-        name = project['name']
+        feature = renderer.CFG.get('project_features', {}).get(project['name'], {})
+        portfolio = project.get('portfolio_feature')
+        if portfolio:
+            slugs = {'Flutter': 'flutter', 'Dart': 'dart', 'Firebase': 'firebase', 'Firestore': 'firebase',
+                     'Python': 'python', 'FastAPI': 'fastapi', 'Django': 'django', 'PostgreSQL': 'postgresql',
+                     'React': 'react', 'Next.js': 'nextdotjs', 'TypeScript': 'typescript', 'Docker': 'docker',
+                     'Git': 'git', 'Linux': 'linux', 'JavaScript': 'javascript', 'Gemini': 'googlegemini'}
+            icons = list(dict.fromkeys(slugs[t] for t in portfolio['technologies'] if t in slugs))[:4]
+            feature = dict(title=portfolio['title'], summary=portfolio['summary'], icons=icons)
+        name = feature.get('title') or project['name']
         while renderer.tw('b8', name, 22) > 370:
             name = name[:-2].rstrip('…')+'…'
         lang = project.get('language') or 'Code'
         color = next((col for n,_,col in stats['langs'] if n == lang), renderer.TEXT)
-        renderer.REPOS.append((name, project.get('description') or 'Explore this project on GitHub.', lang, color,
-                               [slug for _,items,_ in renderer.RINGS for slug in items][:4],
+        description = feature.get('summary') if portfolio else project.get('description') or feature.get('summary')
+        renderer.REPOS.append((name, description or 'Explore this project on GitHub.', lang, color,
+                               feature.get('icons') or [slug for _,items,_ in renderer.RINGS for slug in items][:4],
                                [renderer.TANG, renderer.BUTTER, renderer.SAGE, renderer.BLUSH][i % 4]))
     renderer.LINKS = [(slug, label) for slug,label,_ in links]
     renderer.CODING_TILES = live_data.coding(renderer.CFG.get('codeforces'))
@@ -60,9 +70,18 @@ def readme(renderer, projects, links, refreshed):
     parts.append(row(image('04-stats','GitHub statistics','49%')+'\n  '+image('04-languages','Most used languages','49%')))
     for name, alt in [('05-streak','Contribution streaks'), ('06-contributions','Contribution Tetris'),
                       ('07-activity','Contribution activity — last 60 days'), ('08-trophies','Profile trophy cabinet'),
-                      ('09-achievements','GitHub achievements'), ('10-coding','Competitive programming — Codeforces')]:
+                      ('09-achievements','GitHub achievements')]:
         parts.append(row(image(name, alt)))
+    handle = renderer.CFG.get('codeforces')
+    coding_card = image('10-coding', 'Codeforces — '+(handle or 'competitive programming'))
+    if handle:
+        from urllib.parse import quote
+        coding_card = f'<a href="https://codeforces.com/profile/{quote(handle, safe="")}">{coding_card}</a>'
+    parts.append(row(coding_card))
+    parts.append(row(image('11-featured', 'Selected projects from azrul.is-a.dev')))
     parts.append(row('\n  '.join(f'<a href="{escape(p["html_url"], quote=True)}">{image(f"11-repo-{i+1}", p["name"], "49%")}</a>' for i,p in enumerate(projects))))
+    if renderer.CFG.get('portfolio_url'):
+        parts.append(row(f'<a href="{escape(renderer.CFG["portfolio_url"], quote=True)}">Explore my portfolio ↗</a>'))
     if links:
         width = f'{min(31, 94/len(links)):.1f}%'
         parts.append(row('\n  '.join(f'<a href="{escape(url, quote=True)}">{image(f"12-link-{i+1}-{label.lower()}", label, width)}</a>' for i,(_,label,url) in enumerate(links))))
@@ -89,6 +108,9 @@ def render_all(renderer, stats, achievements):
         body += f'<text x="640" y="165" text-anchor="middle" class="m fade" font-size="20" fill="{renderer.MUTE}">No public achievement badges detected.</text>'
         renderer.doc('09-achievements.svg', 1280, 300, body)
     renderer.coding()
+    body = renderer.card(1280, 105, 'Selected Projects', 'AZRUL.IS-A.DEV')
+    body += f'<text x="32" y="79" class="m rise" font-size="14" fill="{renderer.MUTE}">Highlights from my portfolio — apps, developer tools and backend systems.</text>'
+    renderer.doc('11-featured.svg', 1280, 105, body)
     renderer.repos()
     renderer.connect()
 

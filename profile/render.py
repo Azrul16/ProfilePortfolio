@@ -764,9 +764,15 @@ def achievements(achs, sample):
 
 # ─────────── 10 · COMPETITIVE PROGRAMMING (coloured cards) ───────────
 def coding():
-    W, H = 1280, 300
+    W, H = 1280, 380
     P = [(slug, name, num, lab, fr, [TANG, BLUSH, SAGE, BUTTER][i]) for i, (slug, name, num, lab, fr) in enumerate(CODING_TILES)]
-    body = card(W, H, "Competitive Programming", "CODEFORCES · " + CFG.get("codeforces", "NOT CONNECTED"))
+    body = card(W, H, "Competitive Programming", "LIVE CODEFORCES STATISTICS")
+    body += (f'<rect x="32" y="72" width="1216" height="66" rx="16" fill="{BG2}" stroke="{LINE}"/>'
+             f'{icon("codeforces", 48, 86, 38, BUTTER)}'
+             f'<text x="104" y="116" class="b" font-weight="800" font-size="32" fill="{TEXT}">Codeforces</text>'
+             f'<text x="310" y="113" class="m" font-size="20" fill="{SAGE}">@{esc(CFG.get("codeforces", "NOT CONNECTED"))}</text>'
+             f'<text x="1224" y="111" text-anchor="end" class="m" font-size="13" fill="{MUTE}">VIEW PROFILE ↗</text>'
+             '<g transform="translate(0 80)">')
 
     w = (W - 64 - 3 * 16) / 4
     for k, (slug, name, num, lab, fr, col) in enumerate(P):
@@ -784,6 +790,7 @@ def coding():
                  f'<text x="{x + 22:.0f}" y="234" class="m" font-size="12" fill="{INK}" opacity=".75">{lab}</text>'
                  f'<rect x="{x + 20:.0f}" y="250" width="{w - 40:.0f}" height="7" rx="3.5" fill="{INK}" opacity=".18"/>'
                  f'<rect x="{x + 20:.0f}" y="250" width="{(w - 40) * fr:.0f}" height="7" rx="3.5" fill="{INK}" class="grow" style="animation-delay:{.6 + k * .1:.2f}s"/></g></g>')
+    body += '</g>'
     css = ".hover{animation:hover 5s ease-in-out infinite}@keyframes hover{50%{transform:translateY(-5px)}}"
     doc("10-coding.svg", W, H, body, css, fonts=("b7", "b8", "mo"))
 

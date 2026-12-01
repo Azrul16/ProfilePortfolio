@@ -40,14 +40,25 @@
 </p>
 
 <p align="center">
-  <img src="./profile/cards/10-coding.svg" width="100%" alt="Competitive programming — Codeforces" />
+  <a href="https://codeforces.com/profile/Azrul_Amaline"><img src="./profile/cards/10-coding.svg" width="100%" alt="Codeforces — Azrul_Amaline" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Azrul16/anysql"><img src="./profile/cards/11-repo-1.svg" width="49%" alt="anysql" /></a>
-  <a href="https://github.com/Azrul16/BanglaToonStudio"><img src="./profile/cards/11-repo-2.svg" width="49%" alt="BanglaToonStudio" /></a>
-  <a href="https://github.com/Azrul16/portfolio"><img src="./profile/cards/11-repo-3.svg" width="49%" alt="portfolio" /></a>
-  <a href="https://github.com/Azrul16/Codeforces"><img src="./profile/cards/11-repo-4.svg" width="49%" alt="Codeforces" /></a>
+  <img src="./profile/cards/11-featured.svg" width="100%" alt="Selected projects from azrul.is-a.dev" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Azrul16/Mama-Bus-Koi-AFlutterBusTrackingMobileApp"><img src="./profile/cards/11-repo-1.svg" width="49%" alt="Mama-Bus-Koi-AFlutterBusTrackingMobileApp" /></a>
+  <a href="https://github.com/Azrul16/DevDroid-android-code-editor"><img src="./profile/cards/11-repo-2.svg" width="49%" alt="DevDroid-android-code-editor" /></a>
+  <a href="https://github.com/Azrul16/syncora-django-realtime-business-management-api"><img src="./profile/cards/11-repo-3.svg" width="49%" alt="syncora-django-realtime-business-management-api" /></a>
+  <a href="https://github.com/Azrul16/researchlens-ai-rag-assistant"><img src="./profile/cards/11-repo-4.svg" width="49%" alt="researchlens-ai-rag-assistant" /></a>
+  <a href="https://github.com/Azrul16/ROV-Commander-Flutter-App"><img src="./profile/cards/11-repo-5.svg" width="49%" alt="ROV-Commander-Flutter-App" /></a>
+  <a href="https://github.com/Azrul16/Schedula"><img src="./profile/cards/11-repo-6.svg" width="49%" alt="Schedula" /></a>
+  <a href="https://github.com/Azrul16/Researcher-WebBrowser"><img src="./profile/cards/11-repo-7.svg" width="49%" alt="Researcher-WebBrowser" /></a>
+</p>
+
+<p align="center">
+  <a href="https://azrul.is-a.dev">Explore my portfolio ↗</a>
 </p>
 
 <p align="center">
@@ -66,4 +77,4 @@
 
 <p align="center"><sub>Animation design by <a href="https://github.com/lohithadamisetti123/lohithadamisetti123">Lohitha Damisetti</a> · Adapted for Azrul Amaline</sub></p>
 
-<!-- Refreshed from GitHub: 2026-12-01T13:44:42+00:00. Edit profile/config.json for custom overrides. -->
+<!-- Refreshed from GitHub: 2026-12-01T13:51:33+00:00. Edit profile/config.json for custom overrides. -->

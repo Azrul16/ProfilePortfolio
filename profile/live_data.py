@@ -102,6 +102,65 @@ def search_count(kind, query):
     return result['total_count']
 
 
+class Portfolio(HTMLParser):
+    """Read selected case studies, excluding carousel copies and More Projects."""
+    def __init__(self):
+        super().__init__()
+        self.in_projects = False
+        self.current = None
+        self.heading = self.summary = False
+        self.projects = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'section' and attrs.get('id') == 'projects':
+            self.in_projects = True
+        classes = attrs.get('class', '').split()
+        if self.in_projects and tag == 'article' and 'case-study-card' in classes:
+            self.current = {'title': '', 'summary': '', 'technologies': [], 'repository': ''}
+        if self.current is None:
+            return
+        if tag == 'h3':
+            self.heading = True
+        if tag == 'p' and 'case-study-summary' in classes:
+            self.summary = True
+        if 'project-technology-icon' in classes and attrs.get('title'):
+            self.current['technologies'].append(attrs['title'])
+        if tag == 'a':
+            url = urllib.parse.urlparse(attrs.get('href', ''))
+            parts = url.path.strip('/').split('/')
+            if url.hostname == 'github.com' and len(parts) == 2:
+                self.current['repository'] = '/'.join(parts)
+
+    def handle_data(self, value):
+        if self.current is not None:
+            if self.heading:
+                self.current['title'] += value
+            if self.summary:
+                self.current['summary'] += value
+
+    def handle_endtag(self, tag):
+        if tag == 'h3': self.heading = False
+        if tag == 'p': self.summary = False
+        if tag == 'article' and self.current is not None:
+            project = self.current
+            if project['repository'] and project['title'] and project['summary']:
+                if project['repository'].lower() not in [p['repository'].lower() for p in self.projects]:
+                    project['title'] = ' '.join(project['title'].split())
+                    project['summary'] = ' '.join(project['summary'].split())
+                    self.projects.append(project)
+            self.current = None
+        if tag == 'section': self.in_projects = False
+
+
+def portfolio_projects(url):
+    parser = Portfolio()
+    parser.feed(request(url, authenticated=False).decode('utf-8'))
+    if not parser.projects:
+        raise RuntimeError('No selected projects detected on the portfolio; keeping the previous cards.')
+    return parser.projects
+
+
 def load(config):
     username = config['username']
     profile = api(f'users/{username}')
@@ -178,13 +237,18 @@ def load(config):
             continue
         slug = {'Email': 'gmail', 'LinkedIn': 'linkedin', 'Codeforces': 'codeforces'}.get(label, 'github')
         links.append((slug, label, url))
-    selected = config.get('projects') or pinned or [r['full_name'] for r in original if r['name'].lower() != username.lower()][:4]
+    portfolio = portfolio_projects(config['portfolio_url']) if config.get('portfolio_url') and not config.get('projects') else []
+    selected = config.get('projects') or [p['repository'] for p in portfolio] or pinned or [r['full_name'] for r in original if r['name'].lower() != username.lower()][:4]
+    features = {p['repository'].lower(): p for p in portfolio}
     by_name = {r['full_name'].lower(): r for r in repos}
     projects = []
-    for item in selected[:4]:
+    for item in selected:
         full = item if '/' in item else username+'/'+item
         repo = by_name.get(full.lower()) or api('repos/'+full)
         if not repo.get('private'):
+            repo = dict(repo)
+            if full.lower() in features:
+                repo['portfolio_feature'] = features[full.lower()]
             projects.append(repo)
     return profile, stats, projects, links, now.isoformat(timespec='seconds')
 

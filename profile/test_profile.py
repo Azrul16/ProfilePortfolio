@@ -97,6 +97,32 @@ class ProfileTests(unittest.TestCase):
             xml = (render.ROOT / 'cards' / (filename+'.svg')).read_text(encoding='utf-8')
             self.assertTrue('@keyframes' in xml or '<animate' in xml)
 
+    def test_codeforces_brand_and_curated_project_links(self):
+        markdown = (render.ROOT.parent / 'README.md').read_text(encoding='utf-8')
+        self.assertIn('<a href="https://codeforces.com/profile/Azrul_Amaline"><img src="./profile/cards/10-coding.svg"', markdown)
+        coding = (render.ROOT / 'cards/10-coding.svg').read_text(encoding='utf-8')
+        self.assertIn('>Codeforces</text>', coding)
+        self.assertIn('>@Azrul_Amaline</text>', coding)
+        self.assertIn(render.ICONS['codeforces']['d'], coding)
+        self.assertIn('https://azrul.is-a.dev', markdown)
+        import re
+        projects = re.findall(r'<a href="(https://github.com/[^\"]+)"><img src="\./profile/cards/(11-repo-\d+\.svg)"', markdown)
+        self.assertGreaterEqual(len(projects), 4)
+        for url, filename in projects:
+            self.assertTrue(url.startswith('https://github.com/Azrul16/'))
+            self.assertTrue((render.ROOT / 'cards' / filename).is_file())
+
+    def test_portfolio_excludes_more_projects_and_carousel_duplicates(self):
+        def article(title, repository):
+            return f'<article class="case-study-card"><h3><button>{title}</button></h3><p class="case-study-summary">A useful app.</p><span class="project-technology-icon" title="Flutter"></span><a href="https://github.com/Azrul16/{repository}">GitHub</a></article>'
+        parser = live_data.Portfolio()
+        parser.feed('<section id="projects">'+article('First App', 'first')+article('First App','first')+article('Second App','second')+'<article class="project-card"><h3>Other project</h3><a href="https://github.com/Azrul16/other">GitHub</a></article></section>')
+        self.assertEqual([p['repository'] for p in parser.projects], ['Azrul16/first','Azrul16/second'])
+        self.assertEqual(parser.projects[0]['technologies'], ['Flutter'])
+        changed = live_data.Portfolio()
+        changed.feed('<section id="projects">'+article('New highlight','new')+'</section>')
+        self.assertEqual(changed.projects[0]['title'], 'New highlight')
+
 
 if __name__ == '__main__':
     unittest.main()
