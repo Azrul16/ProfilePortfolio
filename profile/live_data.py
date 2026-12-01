@@ -161,6 +161,24 @@ def portfolio_projects(url):
     return parser.projects
 
 
+def link_icon(label, url):
+    """Identify the destination instead of assigning unrelated GitHub branding."""
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme == 'mailto':
+        return 'gmail'
+    host = (parsed.hostname or '').lower().removeprefix('www.')
+    for domains, slug in [
+        (('github.com',), 'github'),
+        (('youtube.com', 'youtu.be'), 'youtube'),
+        (('facebook.com', 'fb.com'), 'facebook'),
+        (('linkedin.com',), 'linkedin'),
+        (('codeforces.com',), 'codeforces'),
+    ]:
+        if any(host == domain or host.endswith('.'+domain) for domain in domains):
+            return slug
+    return 'globe'
+
+
 def load(config):
     username = config['username']
     profile = api(f'users/{username}')
@@ -224,18 +242,19 @@ def load(config):
     links = [('github', 'GitHub', profile['html_url'])]
     if profile.get('blog'):
         url = profile['blog']
-        links.append(('github', 'Website', url if url.startswith(('https://', 'http://')) else 'https://'+url))
+        url = url if url.startswith(('https://', 'http://')) else 'https://'+url
+        links.append((link_icon('Website', url), 'Website', url))
     if profile.get('email'):
         links.append(('gmail', 'Email', 'mailto:'+profile['email']))
     for account in social:
         provider = account['provider']
         label = 'LinkedIn' if provider == 'linkedin' else provider.title()
-        links.append((provider if provider in ('linkedin', 'github') else 'github', label, account['url']))
+        links.append((link_icon(label, account['url']), label, account['url']))
     for label, url in config.get('extra_links', []):
         group = lambda name: 'website' if name.lower() in ('website', 'portfolio') else name.lower()
         if any(group(existing[1]) == group(label) or existing[2].rstrip('/') == url.rstrip('/') for existing in links):
             continue
-        slug = {'Email': 'gmail', 'LinkedIn': 'linkedin', 'Codeforces': 'codeforces'}.get(label, 'github')
+        slug = link_icon(label, url)
         links.append((slug, label, url))
     portfolio = portfolio_projects(config['portfolio_url']) if config.get('portfolio_url') and not config.get('projects') else []
     selected = config.get('projects') or [p['repository'] for p in portfolio] or pinned or [r['full_name'] for r in original if r['name'].lower() != username.lower()][:4]

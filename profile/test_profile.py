@@ -76,8 +76,25 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(stats['langs'], [('Python', 100, '#3572A5')])
         self.assertEqual(stats['commits'], 42)
         self.assertEqual(projects[0]['name'], 'repo-100')
-        self.assertIn(('github', 'Website', 'https://new.example'), links)
+        self.assertIn(('globe', 'Website', 'https://new.example'), links)
         self.assertNotIn('https://old.example', [url for _,_,url in links])
+
+    def test_contact_icons_match_destination_and_rendered_buttons(self):
+        cases = [('GitHub', 'https://github.com/Azrul16', 'github'),
+                 ('Email', 'mailto:azrul.amaline16@gmail.com', 'gmail'),
+                 ('Portfolio', 'https://azrul.is-a.dev', 'globe'),
+                 ('LinkedIn', 'https://linkedin.com/in/azrul-amaline', 'linkedin'),
+                 ('YouTube', 'https://www.youtube.com/@thirstybot69', 'youtube'),
+                 ('Facebook', 'https://fb.com/azrulamaline16', 'facebook'),
+                 ('Codeforces', 'https://codeforces.com/profile/Azrul_Amaline', 'codeforces')]
+        for i, (label, url, expected) in enumerate(cases, 1):
+            with self.subTest(label=label):
+                self.assertEqual(live_data.link_icon(label, url), expected)
+                svg = (render.ROOT / f'cards/12-link-{i}-{label.lower()}.svg').read_text(encoding='utf-8')
+                self.assertIn(render.ICONS[expected]['d'], svg)
+                if expected != 'github':
+                    self.assertNotIn(render.ICONS['github']['d'], svg)
+        self.assertEqual(live_data.link_icon('Other', 'https://github.com.example.org'), 'globe')
 
     def test_failed_refresh_preserves_existing_output(self):
         with tempfile.TemporaryDirectory() as directory:
