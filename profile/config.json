@@ -1,5 +1,9 @@
 {
   "username": "Azrul16",
+  "about_highlight": {
+    "title": "ResearchLens AI",
+    "summary": "PDF search, cited answers, and side-by-side paper comparisons."
+  },
   "fallback_name": "Azrul Amaline",
   "fallback_bio": "Flutter developer, backend builder and problem solver.",
   "roles": [

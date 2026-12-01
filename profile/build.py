@@ -27,12 +27,19 @@ def personalize(renderer, profile, stats, projects, links):
         ('cap', 'On GitHub since '+profile['created_at'][:4]),
         ('bolt', short(profile.get('blog') or f"{profile['public_repos']} public repositories · always building", 55)),
     ]
+    highlight = renderer.CFG.get('about_highlight', {})
+    if highlight:
+        working_on = f"{highlight['title']}: {highlight['summary']}"
+    else:
+        names = [p.get('portfolio_feature', {}).get('title') or p['name'].replace('-', ' ').replace('_', ' ') for p in projects[:2]]
+        working_on = 'Building '+', '.join(names)+'.' if names else 'Exploring the next idea.'
+    portfolio_url = renderer.CFG.get('portfolio_url') or profile.get('blog') or profile['html_url']
     renderer.ABOUT_MESSAGES = [
         ('in', 'Hey! Quick intro?'), ('out', short(f"Hi, I’m {renderer.NAME} — @{profile['login']}.", 95)),
         ('in', 'What do you build?'), ('out', short(bio, 95)),
         ('in', 'What are you working on?'),
-        ('out', short('Recently: '+', '.join(p['name'] for p in projects[:2]), 95) if projects else 'Exploring the next idea.'),
-        ('in', 'Where can I find you?'), ('out', short(profile.get('blog') or profile['html_url'], 95)),
+        ('out', short(working_on, 120)),
+        ('in', 'Where can I find you?'), ('out', 'Explore my portfolio: '+portfolio_url),
     ]
     renderer.REPOS = []
     for i, project in enumerate(projects):

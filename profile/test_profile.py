@@ -32,6 +32,8 @@ class ProfileTests(unittest.TestCase):
         self.assertIn(profile['bio'], render.ROLES)
         self.assertIn(('out', profile['bio']), render.ABOUT_MESSAGES)
         self.assertIn(('pin', profile['location']), render.HEADER_CHIPS)
+        self.assertIn(('out', 'Explore my portfolio: https://azrul.is-a.dev'), render.ABOUT_MESSAGES)
+        self.assertTrue(any('ResearchLens AI:' in text and 'PDF search, cited answers,' in text for _,text in render.ABOUT_MESSAGES))
         profile.update(name='Changed Again', bio='Second biography.', blog='')
         with patch.object(live_data, 'coding', return_value=[]):
             build.personalize(render, profile, stats, [], [])

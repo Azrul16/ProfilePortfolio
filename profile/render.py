@@ -328,7 +328,7 @@ def header(st):
 
 # ─────────── 02 · ABOUT as a live chat ───────────
 def about(avatar_src):
-    W, H = 1280, 600
+    W, H = 1280, 740
     msgs = ABOUT_MESSAGES
 
     D = 22
@@ -354,12 +354,12 @@ def about(avatar_src):
                 cur += " " + wd
         lines.append(cur.strip())
         bw = max(tw("b5", l, 17) for l in lines) + 36
-        bh = 22 * len(lines) + 22
+        bh = 26 * len(lines) + 24
         out = side == "out"
         bx = W - 40 - bw if out else 40
         fill, col = (TANG, INK) if out else (BG2, TEXT)
         tail = (f'<path d="M{bx + bw - 14:.0f} {y + bh - 2}l16 6l-6 -14z" fill="{fill}"/>' if out else f'<path d="M{bx + 14} {y + bh - 2}l-16 6l6 -14z" fill="{fill}"/>')
-        txts = "".join(f'<text x="{bx + 18:.0f}" y="{y + 27 + i * 22}" class="b" font-weight="500" font-size="17" fill="{col}">{esc(l)}</text>' for i, l in enumerate(lines))
+        txts = "".join(f'<text x="{bx + 20:.0f}" y="{y + 30 + i * 26}" class="b" font-weight="500" font-size="17" fill="{col}">{esc(l)}</text>' for i, l in enumerate(lines))
         p_dots, p_show = (t - .9) / D * 100, t / D * 100
         dots = "".join(f'<circle cx="{(W - 96 if out else 72) + i * 14}" cy="{y + 20}" r="4" fill="{INK if out else MUTE}" class="dj" style="animation-delay:{i * .15:.2f}s"/>' for i in range(3))
         body += (f'<g class="d{k}"><rect x="{(W - 120) if out else 48}" y="{y}" width="72" height="40" rx="20" fill="{fill}"/>{dots}</g>'
@@ -367,7 +367,7 @@ def about(avatar_src):
         css += (f".d{k}{{opacity:0;animation:d{k} {D}s infinite}}@keyframes d{k}{{0%,{p_dots:.2f}%{{opacity:0}}{p_dots + .5:.2f}%,{p_show - .3:.2f}%{{opacity:1}}{p_show:.2f}%,100%{{opacity:0}}}}"
                 f".m{k}{{opacity:0;transform-box:fill-box;transform-origin:{'right' if out else 'left'} bottom;animation:m{k} {D}s cubic-bezier(.34,1.56,.64,1) infinite}}"
                 f"@keyframes m{k}{{0%,{p_show:.2f}%{{opacity:0;transform:scale(.6) translateY(10px)}}{p_show + 2.5:.2f}%,93%{{opacity:1;transform:none}}97%,100%{{opacity:0;transform:none}}}}")
-        y += bh + 14
+        y += bh + 16 + (10 if out else 0)
         t += 1.1 + len(txt) * .025
     css += ".dj{animation:dj .9s ease-in-out infinite}@keyframes dj{50%{transform:translateY(-5px);opacity:.4}}"
     if STATIC:
