@@ -290,13 +290,18 @@ def coding(handle):
     if handle:
         try:
             def cf(method, **params):
-                time.sleep(1)
-                url = 'https://codeforces.com/api/' + method + '?' + urllib.parse.urlencode(params)
-                result = json.loads(request(url, authenticated=False))
-                if result['status'] != 'OK':
-                    raise RuntimeError(result.get('comment', 'Codeforces API failed'))
-                return result['result']
+                url = 'https://codeforces.com/api/' + method + '?' + urllib.parse.urlencode(dict(params, lang='en'))
+                for attempt in range(3):
+                    # Codeforces permits at most one API call every two seconds.
+                    time.sleep(2.1 * (attempt + 1))
+                    result = json.loads(request(url, authenticated=False))
+                    if result['status'] == 'OK':
+                        return result['result']
+                    if 'call limit exceeded' not in result.get('comment', '').lower() or attempt == 2:
+                        raise RuntimeError(result.get('comment', 'Codeforces API failed'))
             info = cf('user.info', handles=handle)[0]
+            if info['handle'].casefold() != handle.casefold():
+                raise RuntimeError('Codeforces returned a different account')
             ratings = cf('user.rating', handle=handle)
             solved, start = set(), 1
             while True:
@@ -304,7 +309,14 @@ def coding(handle):
                 for item in submissions:
                     if item.get('verdict') == 'OK':
                         problem = item['problem']
-                        solved.add((problem.get('contestId'), problem.get('index'), problem['name']))
+                        # Names can be translated or renamed; use the API identity.
+                        if problem.get('contestId') is not None:
+                            key = ('contest', problem['contestId'], problem['index'])
+                        elif problem.get('problemsetName'):
+                            key = ('problemset', problem['problemsetName'], problem['index'])
+                        else:
+                            raise RuntimeError('Accepted problem has no stable identity')
+                        solved.add(key)
                 if len(submissions) < 10000:
                     break
                 start += len(submissions)

@@ -766,7 +766,7 @@ def achievements(achs, sample):
 def coding():
     W, H = 1280, 380
     P = [(slug, name, num, lab, fr, [TANG, BLUSH, SAGE, BUTTER][i]) for i, (slug, name, num, lab, fr) in enumerate(CODING_TILES)]
-    body = card(W, H, "Competitive Programming", "LIVE CODEFORCES STATISTICS")
+    body = card(W, H, "Competitive Programming", "OFFICIAL CODEFORCES API")
     body += (f'<rect x="32" y="72" width="1216" height="66" rx="16" fill="{BG2}" stroke="{LINE}"/>'
              f'{icon("codeforces", 48, 86, 38, BUTTER)}'
              f'<text x="104" y="116" class="b" font-weight="800" font-size="32" fill="{TEXT}">Codeforces</text>'

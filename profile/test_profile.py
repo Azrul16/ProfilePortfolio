@@ -11,6 +11,56 @@ import render
 
 
 class ProfileTests(unittest.TestCase):
+    def test_codeforces_exact_values_and_paginated_unique_problems(self):
+        import json
+        from urllib.parse import urlparse, parse_qs
+        accepted = {'verdict': 'OK', 'problem': {'contestId': 123, 'index': 'A', 'name': 'Original'}}
+        calls = []
+        def request(url, **kwargs):
+            self.assertFalse(kwargs['authenticated'])
+            params = parse_qs(urlparse(url).query)
+            self.assertEqual(params['lang'], ['en'])
+            method = urlparse(url).path.rsplit('/', 1)[1]
+            calls.append((method, params))
+            if method == 'user.info':
+                data = [{'handle': 'Azrul_Amaline', 'rating': 1048, 'maxRating': 1078,
+                         'rank': 'newbie', 'maxRank': 'newbie'}]
+            elif method == 'user.rating':
+                data = [{'contestId': i} for i in range(20)]
+            elif params['from'] == ['1']:
+                data = [accepted] * 10000
+            else:
+                self.assertEqual(params['from'], ['10001'])
+                data = [dict(accepted, problem=dict(accepted['problem'], name='Renamed')),
+                        {'verdict': 'WRONG_ANSWER', 'problem': {'contestId': 123, 'index': 'B'}},
+                        {'verdict': 'OK', 'problem': {'contestId': 124, 'index': 'A'}},
+                        {'verdict': 'OK', 'problem': {'problemsetName': 'acmsguru', 'index': '1'}}]
+            return json.dumps({'status': 'OK', 'result': data}).encode()
+        with patch.object(live_data, 'request', side_effect=request), patch.object(live_data.time, 'sleep') as sleep:
+            tiles = live_data.coding('Azrul_Amaline')
+        self.assertEqual([tile[2] for tile in tiles], ['1048', '1078', '3', '20'])
+        self.assertEqual(len(calls), 4)
+        self.assertTrue(all(call.args[0] >= 2 for call in sleep.call_args_list))
+
+    def test_codeforces_rate_limit_retry_and_unrated_account(self):
+        import json
+        responses = [{'status': 'FAILED', 'comment': 'Call limit exceeded'},
+                     {'status': 'OK', 'result': [{'handle': 'new-user'}]},
+                     {'status': 'OK', 'result': []}, {'status': 'OK', 'result': []}]
+        with patch.object(live_data, 'request', side_effect=[json.dumps(r).encode() for r in responses]), patch.object(live_data.time, 'sleep'):
+            tiles = live_data.coding('new-user')
+        self.assertEqual([tile[2] for tile in tiles], ['—', '—', '0', '0'])
+        self.assertEqual(tiles[0][3], 'unrated')
+
+    def test_codeforces_failure_never_publishes_partial_counts(self):
+        import json
+        responses = [{'status': 'OK', 'result': [{'handle': 'someone', 'rating': 1000}]},
+                     {'status': 'OK', 'result': []},
+                     {'status': 'FAILED', 'comment': 'Unavailable'}]
+        with patch.object(live_data, 'request', side_effect=[json.dumps(r).encode() for r in responses]), patch.object(live_data.time, 'sleep'):
+            tiles = live_data.coding('someone')
+        self.assertTrue(all(tile[2] == '—' and tile[3] == 'data unavailable' for tile in tiles))
+
     def test_original_animation_fragments_are_unchanged(self):
         def fragments(path):
             tree = ast.parse(path.read_text(encoding='utf-8'))
