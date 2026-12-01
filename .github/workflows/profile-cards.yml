@@ -12,6 +12,7 @@ on:
       - 'profile/**'
       - '!profile/cards/**'
       - 'assets/myphoto.png'
+      - 'assets/portfolio_logo.png'
       - '.github/workflows/profile-cards.yml'
 
 permissions:

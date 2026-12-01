@@ -839,6 +839,9 @@ def connect():
     for i, (slug, lab) in enumerate(LINKS):
         w, h = 180, 56
         ic = icon(slug if slug in ICONS else "globe", 18, 16, 24)
+        if lab.lower() == "portfolio":
+            logo = base64.b64encode((ROOT.parent / "assets" / "portfolio_logo.png").read_bytes()).decode()
+            ic = f'<image x="18" y="16" width="24" height="24" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,{logo}"/>'
         body = (f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" fill="{BG}" stroke="{LINE}"/>{ic}'
                 f'<text x="54" y="34" class="b" font-weight="700" font-size="16" fill="{TEXT}">{lab}</text>'
                 f'<rect x="14" y="{h - 4}" width="{w - 28}" height="3" rx="1.5" fill="{[TANG, BUTTER, SAGE, BLUSH][i % 4]}" class="glow" style="animation-delay:{i * .3:.1f}s"/>')
