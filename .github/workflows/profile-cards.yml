@@ -2,18 +2,12 @@ name: Refresh profile cards
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [profile-updated]
   push:
     branches: [main, master]
-    paths:
-      - 'profile/**'
-      - '!profile/cards/**'
-      - 'assets/myphoto.png'
-      - 'assets/portfolio_logo.png'
-      - '.github/workflows/profile-cards.yml'
 
 permissions:
   contents: write
