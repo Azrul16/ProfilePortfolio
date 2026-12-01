@@ -93,7 +93,15 @@ class ProfileTests(unittest.TestCase):
             with self.subTest(label=label):
                 self.assertEqual(live_data.link_icon(label, url), expected)
                 svg = (render.ROOT / f'cards/12-link-{i}-{label.lower()}.svg').read_text(encoding='utf-8')
-                self.assertIn(render.ICONS[expected]['d'], svg)
+                if label == 'Portfolio':
+                    import base64
+                    import xml.etree.ElementTree as ET
+                    image = ET.fromstring(svg).find('{http://www.w3.org/2000/svg}image')
+                    self.assertIsNotNone(image)
+                    self.assertEqual(base64.b64decode(image.attrib['href'].split(',', 1)[1]),
+                                     (render.ROOT.parent / 'assets/portfolio_logo.png').read_bytes())
+                else:
+                    self.assertIn(render.ICONS[expected]['d'], svg)
                 if expected != 'github':
                     self.assertNotIn(render.ICONS['github']['d'], svg)
         self.assertEqual(live_data.link_icon('Other', 'https://github.com.example.org'), 'globe')
