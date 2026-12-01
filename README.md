@@ -75,6 +75,8 @@
   <img src="./profile/cards/12-footer.svg" width="100%" alt="Thanks for stopping by" />
 </p>
 
+<p align="center"><sub>GitHub data refreshed: 2026-12-01T14:33:48+00:00 · Refreshes hourly</sub></p>
+
 <p align="center"><sub>Animation design by <a href="https://github.com/lohithadamisetti123/lohithadamisetti123">Lohitha Damisetti</a> · Adapted for Azrul Amaline</sub></p>
 
-<!-- Refreshed from GitHub: 2026-12-01T13:56:42+00:00. Edit profile/config.json for custom overrides. -->
+<!-- Refreshed from GitHub: 2026-12-01T14:33:48+00:00. Edit profile/config.json for custom overrides. -->
