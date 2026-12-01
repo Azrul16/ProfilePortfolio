@@ -1,0 +1,102 @@
+"""Regression checks for live personalization and original animation parity."""
+import ast
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import build
+import live_data
+import render
+
+
+class ProfileTests(unittest.TestCase):
+    def test_original_animation_fragments_are_unchanged(self):
+        def fragments(path):
+            tree = ast.parse(path.read_text(encoding='utf-8'))
+            return [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant)
+                    and isinstance(n.value, str)
+                    and any(x in n.value for x in ['@keyframes', 'animation:', '<animate'])]
+        original = fragments(render.ROOT / 'upstream_render.py')
+        self.assertEqual(len(original), 44)
+        self.assertEqual(original, fragments(render.ROOT / 'render.py'))
+
+    def test_changed_profile_replaces_name_bio_and_header_details(self):
+        stats = {'langs': []}
+        profile = {'name': 'New Name & Co', 'login': 'new-user', 'bio': 'A changed biography.',
+                   'location': 'New location', 'blog': 'https://new.example', 'created_at': '2020-01-01',
+                   'public_repos': 5, 'html_url': 'https://github.com/new-user'}
+        with patch.object(live_data, 'coding', return_value=[]):
+            build.personalize(render, profile, stats, [], [('github', 'GitHub', profile['html_url'])])
+        self.assertEqual(render.NAME, profile['name'])
+        self.assertIn(profile['bio'], render.ROLES)
+        self.assertIn(('out', profile['bio']), render.ABOUT_MESSAGES)
+        self.assertIn(('pin', profile['location']), render.HEADER_CHIPS)
+        profile.update(name='Changed Again', bio='Second biography.', blog='')
+        with patch.object(live_data, 'coding', return_value=[]):
+            build.personalize(render, profile, stats, [], [])
+        self.assertEqual(render.NAME, 'Changed Again')
+        self.assertIn('Second biography.', render.ROLES)
+
+    def test_calendar_joins_dates_to_tooltip_counts(self):
+        parser = live_data.Calendar()
+        parser.feed('<td id="day" data-date="2026-12-01"></td><tool-tip for="day">1,234 contributions on December 1st.</tool-tip>')
+        self.assertEqual(parser.counts['day'], 1234)
+        with self.assertRaises(RuntimeError):
+            parser.days()  # Refuse partial calendars.
+
+    def test_api_pagination_and_pinned_projects_and_live_links(self):
+        config = {'username': 'someone', 'projects': [], 'extra_links': [['Portfolio', 'https://old.example']]}
+        profile = {'login': 'someone', 'name': 'Someone', 'created_at': '2020-01-01', 'public_repos': 101,
+                   'followers': 3, 'html_url': 'https://github.com/someone', 'blog': 'https://new.example'}
+        repos = [{'name': f'repo-{i}', 'full_name': f'someone/repo-{i}', 'fork': False,
+                  'language': 'Python', 'stargazers_count': 1} for i in range(101)]
+        calendar = {'totalCommitContributions': 42, 'restrictedContributionsCount': 3,
+                    'contributionCalendar': {'totalContributions': 60, 'weeks': [{'contributionDays': [{'date':'2026-12-01','contributionCount':2}]}]}}
+        user = {'pullRequests': {'totalCount': 5}, 'issues': {'totalCount': 6},
+                'repositoriesContributedTo': {'totalCount': 7}, 'pinnedItems': {'nodes': [{'name':'repo-100','owner':{'login':'someone'}}]},
+                'contributionsCollection': calendar}
+        calls = []
+        def api(path, payload=None):
+            calls.append((path, payload))
+            if path == 'users/someone': return profile
+            if path == 'users/someone/social_accounts': return []
+            if '/repos?' in path: return repos[:100] if 'page=1&' in path else repos[100:]
+            if path == 'graphql':
+                if 'cursor' not in payload['variables']: return {'data': {'user': user}}
+                second = payload['variables']['cursor'] is not None
+                return {'data': {'user': {'repositories': {
+                    'pageInfo': {'hasNextPage': not second, 'endCursor': 'next'},
+                    'nodes': [{'languages': {'edges': [{'size': 30 if second else 70, 'node': {'name':'Python','color':'#3572A5'}}]}}]}}}}
+            self.fail(path)
+        with patch.object(live_data, 'api', side_effect=api), patch.object(live_data, 'github_token', return_value='test'):
+            _, stats, projects, links, _ = live_data.load(config)
+        self.assertEqual(stats['repos'], 101)
+        self.assertEqual(stats['stars'], 101)
+        self.assertEqual(stats['langs'], [('Python', 100, '#3572A5')])
+        self.assertEqual(stats['commits'], 42)
+        self.assertEqual(projects[0]['name'], 'repo-100')
+        self.assertIn(('github', 'Website', 'https://new.example'), links)
+        self.assertNotIn('https://old.example', [url for _,_,url in links])
+
+    def test_failed_refresh_preserves_existing_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'profile'
+            root.mkdir()
+            readme = root.parent / 'README.md'
+            readme.write_text('previous successful output', encoding='utf-8')
+            with patch.object(render, 'ROOT', root), patch.object(live_data, 'load', side_effect=RuntimeError('API unavailable')):
+                with self.assertRaises(RuntimeError):
+                    build.main(render)
+            self.assertEqual(readme.read_text(encoding='utf-8'), 'previous successful output')
+
+    def test_generated_readme_and_svg_files(self):
+        markdown = (render.ROOT.parent / 'README.md').read_text(encoding='utf-8')
+        build.validate(render.ROOT / 'cards', markdown)
+        for filename in ['01-header', '03-stack', '06-contributions', '07-activity', '08-trophies', '10-coding']:
+            xml = (render.ROOT / 'cards' / (filename+'.svg')).read_text(encoding='utf-8')
+            self.assertTrue('@keyframes' in xml or '<animate' in xml)
+
+
+if __name__ == '__main__':
+    unittest.main()

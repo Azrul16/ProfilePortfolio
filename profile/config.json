@@ -1,0 +1,77 @@
+{
+  "username": "Azrul16",
+  "fallback_name": "Azrul Amaline",
+  "fallback_bio": "Flutter developer, backend builder and problem solver.",
+  "roles": [
+    "Flutter & mobile development",
+    "Python & backend development",
+    "Building practical products",
+    "Competitive programming"
+  ],
+  "projects": [],
+  "extra_links": [
+    [
+      "Email",
+      "mailto:azrul.amaline16@gmail.com"
+    ],
+    [
+      "Portfolio",
+      "https://azrul.is-a.dev"
+    ],
+    [
+      "LinkedIn",
+      "https://linkedin.com/in/azrul-amaline"
+    ],
+    [
+      "YouTube",
+      "https://www.youtube.com/@thirstybot69"
+    ],
+    [
+      "Facebook",
+      "https://fb.com/azrulamaline16"
+    ],
+    [
+      "Codeforces",
+      "https://codeforces.com/profile/Azrul_Amaline"
+    ]
+  ],
+  "codeforces": "Azrul_Amaline",
+  "rings": [
+    [
+      "MOBILE & LANGUAGES",
+      [
+        "flutter",
+        "dart",
+        "python",
+        "cplusplus",
+        "javascript",
+        "typescript"
+      ],
+      1
+    ],
+    [
+      "BACKEND & DATA",
+      [
+        "django",
+        "fastapi",
+        "firebase",
+        "postgresql",
+        "mysql",
+        "nodedotjs"
+      ],
+      -1
+    ],
+    [
+      "TOOLS & WORKFLOW",
+      [
+        "git",
+        "github",
+        "githubactions",
+        "linux",
+        "docker",
+        "figma"
+      ],
+      1
+    ]
+  ]
+}
