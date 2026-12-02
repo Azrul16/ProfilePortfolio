@@ -80,7 +80,7 @@
 </p>
 
 <p align="center">
-  <sub>Automatic refresh: 7:17 AM and 7:17 PM Bangladesh time</sub>
+  <sub>Automatic refresh: 8:00 AM and 8:00 PM Bangladesh time</sub>
 </p>
 
 <p align="center"><sub>Animation design by <a href="https://github.com/lohithadamisetti123/lohithadamisetti123">Lohitha Damisetti</a> · Adapted for Azrul Amaline</sub></p>

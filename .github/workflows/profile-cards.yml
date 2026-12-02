@@ -2,7 +2,7 @@ name: Render profile cards
 
 on:
   schedule:
-    - cron: '17 1,13 * * *' # 07:17 and 19:17 Asia/Dhaka
+    - cron: '0 2,14 * * *' # 08:00 and 20:00 Asia/Dhaka
   workflow_dispatch:
   push:
     branches: [main]
