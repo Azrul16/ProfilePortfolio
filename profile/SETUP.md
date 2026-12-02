@@ -4,7 +4,7 @@ The cards now use the original renderer from [Lohitha Damisetti's profile](https
 
 ## Automatic updates
 
-Once these files are pushed to the default branch, the included GitHub Action refreshes at minutes 3, 18, 33 and 48 of every hour (UTC). GitHub can delay scheduled jobs; profile edits do not trigger an immediate workflow run. Use **Actions → Refresh profile cards → Run workflow** for an immediate refresh. Every push to `main` or `master` triggers a refresh, including ordinary commits. Bot commits made with the built-in workflow token do not trigger another run. GitHub contribution processing can lag behind the push, so scheduled runs fetch the updated totals later. An authenticated `repository_dispatch` event with type `profile-updated` is supported for external integrations.
+The workflow follows the reference repository's profile-card workflow and runs twice daily: `17 1,13 * * *` UTC, or **07:17 and 19:17 Asia/Dhaka**. GitHub can delay scheduled jobs. Use **Actions ? Render profile cards ? Run workflow** for a manual refresh. Pushes to `main` that change `profile/**` or the workflow also trigger rendering, as in the reference. Bot commits made with the built-in workflow token do not trigger another run. The renderer updates this repository's README as well as its cards, so both are committed by the workflow.
 
 Each refresh reads your current GitHub display name, bio, avatar, location, website, public email and social links. It also refreshes followers, repository stars, contributions, streaks, language statistics, achievements and your linked Codeforces account. Your GitHub avatar replaces the previously embedded local photo so avatar changes appear automatically.
 
