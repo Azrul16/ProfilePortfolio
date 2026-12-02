@@ -1,5 +1,6 @@
 """Personalize the upstream renderer without changing its animation timelines."""
 from html import escape
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
@@ -93,7 +94,12 @@ def readme(renderer, projects, links, refreshed):
         width = f'{min(31, 94/len(links)):.1f}%'
         parts.append(row('\n  '.join(f'<a href="{escape(url, quote=True)}">{image(f"12-link-{i+1}-{label.lower()}", label, width)}</a>' for i,(_,label,url) in enumerate(links))))
     parts.append(row(image('12-footer','Thanks for stopping by')))
-    parts.append('<p align="center"><sub>GitHub data refreshed: '+escape(refreshed)+' · Refreshes twice daily at 07:17 and 19:17 Asia/Dhaka (GitHub scheduling delays may apply)</sub></p>\n')
+    local_time = datetime.fromisoformat(refreshed).astimezone(timezone(timedelta(hours=6)))
+    updated = local_time.strftime('%b %d, %Y at %I:%M %p')
+    workflow = 'https://github.com/Azrul16/ProfilePortfolio/actions/workflows/profile-cards.yml'
+    parts.append(row('<sub>Last updated: '+escape(updated)+' (Bangladesh)</sub> &nbsp;·&nbsp; '
+                     f'<a href="{workflow}"><img src="{workflow}/badge.svg?branch=main" alt="Refresh workflow status" /></a>'))
+    parts.append(row('<sub>Automatic refresh: 7:17 AM and 7:17 PM Bangladesh time</sub>'))
     parts.append('<p align="center"><sub>Animation design by <a href="https://github.com/lohithadamisetti123/lohithadamisetti123">Lohitha Damisetti</a> · Adapted for '+escape(renderer.NAME)+'</sub></p>\n')
     parts.append(f'<!-- Refreshed from GitHub: {refreshed}. Edit profile/config.json for custom overrides. -->\n')
     return '\n'.join(parts)
