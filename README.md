@@ -75,8 +75,14 @@
   <img src="./profile/cards/12-footer.svg" width="100%" alt="Thanks for stopping by" />
 </p>
 
-<p align="center"><sub>GitHub data refreshed: 2026-12-02T01:37:28+00:00 · Refreshes twice daily at 07:17 and 19:17 Asia/Dhaka (GitHub scheduling delays may apply)</sub></p>
+<p align="center">
+  <sub>Last updated: Dec 02, 2026 at 07:44 AM (Bangladesh)</sub> &nbsp;·&nbsp; <a href="https://github.com/Azrul16/ProfilePortfolio/actions/workflows/profile-cards.yml"><img src="https://github.com/Azrul16/ProfilePortfolio/actions/workflows/profile-cards.yml/badge.svg?branch=main" alt="Refresh workflow status" /></a>
+</p>
+
+<p align="center">
+  <sub>Automatic refresh: 7:17 AM and 7:17 PM Bangladesh time</sub>
+</p>
 
 <p align="center"><sub>Animation design by <a href="https://github.com/lohithadamisetti123/lohithadamisetti123">Lohitha Damisetti</a> · Adapted for Azrul Amaline</sub></p>
 
-<!-- Refreshed from GitHub: 2026-12-02T01:37:28+00:00. Edit profile/config.json for custom overrides. -->
+<!-- Refreshed from GitHub: 2026-12-02T01:44:05+00:00. Edit profile/config.json for custom overrides. -->
