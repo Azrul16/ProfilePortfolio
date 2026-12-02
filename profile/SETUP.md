@@ -4,7 +4,7 @@ The cards now use the original renderer from [Lohitha Damisetti's profile](https
 
 ## Automatic updates
 
-The workflow follows the reference repository's profile-card workflow and runs daily: `0 3 * * *` UTC, or **09:00 Asia/Dhaka**. GitHub can delay scheduled jobs. Use **Actions ? Render profile cards ? Run workflow** for a manual refresh. Pushes to `main` that change `profile/**` or the workflow also trigger rendering, as in the reference. Bot commits made with the built-in workflow token do not trigger another run. The renderer updates this repository's README as well as its cards, so both are committed by the workflow.
+The workflow follows the reference repository's profile-card workflow and runs twice daily: `0 3,15 * * *` UTC, or **09:00 and 21:00 Asia/Dhaka**. GitHub can delay scheduled jobs. Use **Actions ? Render profile cards ? Run workflow** for a manual refresh. Pushes to `main` that change `profile/**` or the workflow also trigger rendering, as in the reference. Bot commits made with the built-in workflow token do not trigger another run. The renderer updates this repository's README as well as its cards, so both are committed by the workflow.
 
 Each refresh reads your current GitHub display name, bio, avatar, location, website, public email and social links. It also refreshes followers, repository stars, contributions, streaks, language statistics, achievements and your linked Codeforces account. Your GitHub avatar replaces the previously embedded local photo so avatar changes appear automatically.
 
