@@ -99,7 +99,7 @@ def readme(renderer, projects, links, refreshed):
     workflow = 'https://github.com/Azrul16/ProfilePortfolio/actions/workflows/profile-cards.yml'
     parts.append(row('<sub>Last updated: '+escape(updated)+' (Bangladesh)</sub> &nbsp;·&nbsp; '
                      f'<a href="{workflow}"><img src="{workflow}/badge.svg?branch=main" alt="Refresh workflow status" /></a>'))
-    parts.append(row('<sub>Automatic refresh: 8:00 AM and 8:00 PM Bangladesh time</sub>'))
+    parts.append(row('<sub>Automatic refresh: 9:00 AM Bangladesh time daily</sub>'))
     parts.append('<p align="center"><sub>Animation design by <a href="https://github.com/lohithadamisetti123/lohithadamisetti123">Lohitha Damisetti</a> · Adapted for '+escape(renderer.NAME)+'</sub></p>\n')
     parts.append(f'<!-- Refreshed from GitHub: {refreshed}. Edit profile/config.json for custom overrides. -->\n')
     return '\n'.join(parts)
