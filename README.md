@@ -76,7 +76,7 @@
 </p>
 
 <p align="center">
-  <sub>Last updated: Dec 02, 2026 at 09:21 AM (Bangladesh)</sub> &nbsp;·&nbsp; <a href="https://github.com/Azrul16/ProfilePortfolio/actions/workflows/profile-cards.yml"><img src="https://github.com/Azrul16/ProfilePortfolio/actions/workflows/profile-cards.yml/badge.svg?branch=main" alt="Refresh workflow status" /></a>
+  <sub>Last updated: Dec 02, 2026 at 09:30 AM (Bangladesh)</sub> &nbsp;·&nbsp; <a href="https://github.com/Azrul16/ProfilePortfolio/actions/workflows/profile-cards.yml"><img src="https://github.com/Azrul16/ProfilePortfolio/actions/workflows/profile-cards.yml/badge.svg?branch=main" alt="Refresh workflow status" /></a>
 </p>
 
 <p align="center">
@@ -85,4 +85,4 @@
 
 <p align="center"><sub>Animation design by <a href="https://github.com/lohithadamisetti123/lohithadamisetti123">Lohitha Damisetti</a> · Adapted for Azrul Amaline</sub></p>
 
-<!-- Refreshed from GitHub: 2026-12-02T03:21:30+00:00. Edit profile/config.json for custom overrides. -->
+<!-- Refreshed from GitHub: 2026-12-02T03:30:34+00:00. Edit profile/config.json for custom overrides. -->
